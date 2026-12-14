@@ -536,6 +536,55 @@ Misc projectile types, effects, think of this as the special FX file.
 		target.hullburn += 60	//hullburn DoT for AIs. Player Fighters get it too, did you expect to just eat one of these?
 		target.hullburn_power = max(target.hullburn_power, 6)
 
+/obj/item/projectile/guided_munition/torpedo/nuclear
+	damage = 400
+	name = "thermonuclear missile"
+	icon_state = "torpedo_nuke"
+	impact_effect_type = /obj/effect/temp_visual/nuke_impact
+	shotdown_effect_type = /obj/effect/temp_visual/impact_effect/torpedo
+	var/fuserange = 5
+	var/aoerange = 8
+
+
+/obj/item/projectile/guided_munition/torpedo/nuclear/proc/proxfuse(fuserange)
+
+	nuke(turf, aoerange)
+
+/obj/item/projectile/guided_munition/torpedo/nuclear/proc/nuke(atom/target, aoerange)
+	for(var/obj/structure/overmap/om in range(aoerange))
+		var/obj/item/projectile/bullet/mac_round/nukeburst/boom = new()
+		om.bullet_act(boom)
+
+/obj/item/projectile/bullet/mac_round/nukeburst
+	name = "Nuclear Flash"
+	damage = 50
+	flag = "overmap_heavy"
+	impact_effect_type = /obj/effect/temp_visual/impact_effect/torpedo
+	relay_projectile_type =  /obj/item/projectile/bullet/radiation
+
+
+/obj/item/projectile/beam/laser/point_defense/relayed/boom
+
+/obj/item/projectile/beam/laser/point_defense/relayed/boom/Initialize(mapload)
+	. = ..()
+	var/effective_angle = (720 + src.Angle - angle) % 360
+	var/effective_side
+	switch(effective_angle)
+		if(45 to 135)
+			effective_side = NORTH //Port impact
+		if(135 to 225)
+			effective_side = EAST //Front impact
+		if(225 to 315)
+			effective_side = SOUTH //Starboard impact
+		else
+			effective_side = WEST //Aft impact
+	for()
+
+obj/item/projectile/beam/laser/point_defense/relayed/radiation
+	damage = 50
+	armour_penetration = 100
+
+
 /obj/item/projectile/guided_munition/torpedo/plushtide
 	name = "emotional support torpedo"
 	damage = 0
@@ -608,9 +657,14 @@ Misc projectile types, effects, think of this as the special FX file.
 	impact_effect_type = /obj/effect/temp_visual/impact_effect/torpedo
 	spread = 5 //!Helps them not get insta-bonked when launching
 
+
+
+
 /obj/item/projectile/guided_munition/missile/ai //AI ship usage
 	obj_integrity = 40
 	max_integrity = 40
+
+
 
 /* Sleep for now, we'll see you again
 /obj/item/projectile/guided_munition/torpedo/nuclear/detonate(atom/target)
